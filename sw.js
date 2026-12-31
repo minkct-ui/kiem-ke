@@ -26,3 +26,8 @@ self.addEventListener('fetch', (e) => {
   // Bộ đọc chữ nặng khoảng 8 MB: chỉ giữ lại sau lần dùng đầu.
   e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request).then((n) => { if (n.ok && e.request.url.includes('/ocr/')) { const k = n.clone(); e.waitUntil(caches.open(C).then((c) => c.put(e.request, k))) } return n })))
 })
+// Bấm vào thông báo: đưa ứng dụng đang mở lên, đi tới đúng mục.
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close(); const to = e.notification.data?.to || ''
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async (l) => { const c = l[0]; if (!c) return self.clients.openWindow('./' + to); await c.focus(); if (to) c.postMessage({ to }) }))
+})
